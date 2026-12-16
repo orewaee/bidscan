@@ -12,7 +12,7 @@ def evaluate(
 ) -> dict[str, float]:
     df = pd.read_csv(path, dtype=str, keep_default_na=False)
 
-    df["prediction"] = df["payload"].apply(
-        lambda payload: predict(json.loads(payload)))
+    dialogues = df["payload"].map(json.loads)
+    df["prediction"] = dialogues.map(predict)
 
     return macro_f1(df)
