@@ -1,5 +1,5 @@
 from .evaluate import evaluate
-from .naive import predict
+from .rules import predict
 
 
 def main() -> None:

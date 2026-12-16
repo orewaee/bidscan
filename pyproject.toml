@@ -6,9 +6,11 @@ readme = "README.md"
 authors = [
     { name = "orewaee", email = "orewaee@gmail.com" }
 ]
-requires-python = ">=3.15"
+requires-python = ">=3.13,<3.14"
 dependencies = [
+    "catboost>=1.2.10",
     "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
 ]
 
 [project.scripts]
@@ -22,5 +24,7 @@ build-backend = "uv_build"
 dev = [
     "ipykernel>=7.4.0",
     "jupyterlab>=4.6.7",
+    "marimo>=0.26.1",
     "matplotlib>=3.11.2",
+    "nbformat>=5.11.1",
 ]

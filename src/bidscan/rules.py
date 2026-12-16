@@ -52,19 +52,10 @@ def is_non_price(text: str, match: re.Match[str]) -> bool:
 
 
 def extract_candidates(dialogue: list[dict]) -> list[str]:
-    candidates = []
-
-    for message in dialogue:
-        if message["side"] is True:
-            continue
-
-        text = ARTIFACT_PATTERN.sub("\n", message["text"])
-
-        for match in PRICE_PATTERN.finditer(text):
-            if not is_non_price(text, match):
-                candidates.append(match.group())
-
-    return candidates
+    return [
+        dialogue[idx]["text"][start:end]
+        for idx, start, end in extract_spans(dialogue)
+    ]
 
 
 def normalize_price(candidate: str) -> float | None:
@@ -118,3 +109,38 @@ def predict(dialogue: list[dict]) -> str:
             best_value = value
 
     return best_candidate
+
+
+def extract_spans(
+    dialogue: list[dict],
+    filtered: bool = True,
+) -> list[tuple[int, int, int]]:
+    spans = []
+
+    for idx, message in enumerate(dialogue):
+        if message["side"] is True:
+            continue
+
+        raw = message["text"]
+        text = ARTIFACT_PATTERN.sub("\n", raw)
+
+        positions = []
+        cursor = 0
+
+        for artifact in ARTIFACT_PATTERN.finditer(raw):
+            positions.extend(range(cursor, artifact.start()))
+            positions.append(artifact.start())
+            cursor = artifact.end()
+
+        positions.extend(range(cursor, len(raw)))
+
+        for match in PRICE_PATTERN.finditer(text):
+            if filtered and is_non_price(text, match):
+                continue
+
+            start = positions[match.start()]
+            end = positions[match.end() - 1] + 1
+
+            spans.append((idx, start, end))
+
+    return spans
